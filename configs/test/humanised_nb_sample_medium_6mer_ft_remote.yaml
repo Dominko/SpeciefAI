@@ -1,0 +1,16 @@
+device: 0
+run_name: "humanised_nb_sample"
+random_seed: 1234
+outputs_dir: "sample_outputs"
+pretrained_model_state_dict_path: /projects/u5cj/dominik/doggifai_2/train_outputs/rebalance_ft_medium_6mer_full_2026_01_19__14_56_35/checkpoint_11000.pt/model.safetensors
+pretrained_model_configs_path: /projects/u5cj/dominik/doggifai_2/train_outputs/rebalance_ft_medium_6mer_full_2026_01_19__14_56_35/configs.yaml
+top_k: 1
+beam_width: 131
+sample_method: "topk"
+samples_per_input: 1
+sample_conf:
+  sample:
+    output_sequences_path: /projects/public/u5cj/dominik/dominik/oas/data_final/data_final/VHHCorpus-2M-rna_test
+input_only: False
+distributed: True
+batch_size_override: 100

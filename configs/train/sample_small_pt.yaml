@@ -1,0 +1,51 @@
+dataset_configs:
+  train:
+    output_sequences_path: datasets/sample/sample_train
+  val:
+    output_sequences_path: datasets/sample/sample_val
+  test:
+    output_sequences_path: datasets/sample/sample_test
+  corrupted_percentage: 0.15
+  mean_noise_span_length: 3.0
+  extra_ids: 50
+model_configs:
+  model_type: t5_simple
+  tokenizer: Base
+  tokenizer_path: ./datasets/vocab/bpe_rna.model
+  hyperparameters:
+    max_seq_len: 150
+    hidden_dim: 256
+    nhead: 4
+    num_layers: 2
+    ff_size: 512
+    regularizers: []
+    dropout: 0.1
+    batch_size: 50
+    optimizer: "adamw"
+    decayw: 0.01
+    scheduler: "cosine_with_warmup"
+    learning_rate: 1e-4
+    grad_accumulation_step: 1
+    immunogenicity_as_value: False
+training_configs:
+  max_steps:  500
+  eval_steps: 100
+  biological_eval_steps: 2
+  checkpoint_steps: 500
+  device: 0
+  random_seed: 1234
+  outputs_dir: "train_outputs"
+  training_type: "pt"
+  wandb_project: "rna_ab_pt"
+  wandb_name: "rna_ab_pt_small_full_debug_codon"
+  verbose: False
+  mem_debug: False
+  verbose_output_file: "debug_outputs"
+  samples_output_file: "samples_output"
+  distributed: True
+validation_configs:
+  gap_insertion_penalty: -11
+  gap_extension_penalty: -1
+  sample_method: "topk"
+  beam_width: 1
+  top_k: 1

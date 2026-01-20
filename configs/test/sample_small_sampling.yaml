@@ -1,0 +1,16 @@
+device: 0
+run_name: "sample"
+random_seed: 1234
+outputs_dir: "sample_outputs"
+pretrained_model_state_dict_path: 
+pretrained_model_configs_path: 
+top_k: 1
+beam_width: 131
+sample_method: "topk"
+samples_per_input: 1
+sample_conf:
+  sample:
+    output_sequences_path: datasets/sample/sample_test
+input_only: False
+distributed: True
+batch_size_override: 64
