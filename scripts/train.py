@@ -16,6 +16,7 @@ from src.dataset.dataset import SequenceDataset
 from src.dataset.dataset_seq_2_seq import SequenceDatasetS2S
 from src.trainer import Trainer
 from src.utils import common_utils
+from src.diffusion_trainer import DiffusionTrainer
 
 from transformers import T5Tokenizer
 
@@ -64,6 +65,12 @@ def main():
         sequence_one_hot = False
         label_one_hot = False
         prepend_start_token = True
+    elif configs.model_configs.model_type in [
+            "DoggyT5Diffusion"
+        ]:
+            sequence_one_hot = False
+            label_one_hot = False
+            prepend_start_token = True
 
     expanded_inputs_length, target_length = compute_t5_input_and_target_lengths(
             inputs_length=configs.model_configs.hyperparameters.max_seq_len,
@@ -120,17 +127,34 @@ def main():
     # }
     # wandb.config.update(data_stats)
 
-    trainer = Trainer(
-        configs,
-        train_dataset,
-        val_dataset,
-        outputs_dir,
-        prepend_start_token,
-        tokenizer,
-        target_length,
-        device=device,
-        log_to_wandb=log_to_wandb,
-    )
+    if configs.model_configs.model_type in [
+        "DoggyTransformer", "t5", "t5_simple"
+    ]:
+        trainer = Trainer(
+            configs,
+            train_dataset,
+            val_dataset,
+            outputs_dir,
+            prepend_start_token,
+            tokenizer,
+            target_length,
+            device=device,
+            log_to_wandb=log_to_wandb,
+        )
+    if configs.model_configs.model_type in [
+        "DoggyT5Diffusion"
+    ]:
+        trainer = DiffusionTrainer(
+            configs,
+            train_dataset,
+            val_dataset,
+            outputs_dir,
+            prepend_start_token,
+            tokenizer,
+            target_length,
+            device=device,
+            log_to_wandb=log_to_wandb,
+        )
 
     trainer.train()
 

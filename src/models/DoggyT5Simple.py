@@ -74,6 +74,8 @@ class DoggyT5Simple(nn.Module):
         self.linear = nn.Linear(self.hidden_dim, self.vocab_size)
 
     def forward(self, input_sequence, output_sequence, expected_output_sequences=None, mask=None):
+        print("Input sequences shape:", input_sequence.shape)
+        print("Output sequences shape:", output_sequence.shape)
         
         input_embedded = self.embedding(input_sequence) 
         input_embedded =  math.sqrt(self.hidden_dim) * input_embedded
@@ -85,8 +87,15 @@ class DoggyT5Simple(nn.Module):
         input_pad_mask = input_sequence == self.padding_idx
         output_pad_mask = output_sequence == self.padding_idx
 
+        print("Input embeddings shape:", input_positioned.shape)
+        print("Output embeddings shape:", output_positioned.shape)
+
         if mask is None:
             mask = nn.Transformer.generate_square_subsequent_mask(output_sequence.size(1)).to(self.device)
+
+        print("Mask shape:", mask.shape)
+
+        raise Exception()
 
         output_decoded = self.transformer(
             input_positioned,

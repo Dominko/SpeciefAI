@@ -21,10 +21,11 @@ import math
 
 import numpy as np
 
-class DoggyDecoder(nn.Module):
+class DoggyT5Diffusion(nn.Module):
     def __init__(self, model_configs: ModelConfigs, tokenizer: PreTrainedTokenizer, device=None, **kwargs):
         super().__init__()
         self.input_length = model_configs.hyperparameters.max_seq_len
+        self.output_length = kwargs["target_length"]
 
         self.embedding_dim = model_configs.hyperparameters.embedding_dim
         self.hidden_dim = model_configs.hyperparameters.hidden_dim
@@ -59,8 +60,6 @@ class DoggyDecoder(nn.Module):
         # self.output_positional_embedding = PositionalEncoder(
         #     self.hidden_dim, self.dropout, self.input_length, self.device
         # )
-
-        
         
         self.transformer = nn.Transformer(
             d_model=self.hidden_dim,
@@ -74,25 +73,28 @@ class DoggyDecoder(nn.Module):
 
         self.linear = nn.Linear(self.hidden_dim, self.vocab_size)
 
-    def forward(self, input_sequence, output_sequence, expected_output_sequences=None, mask=None):
+    def forward(self, input_sequences, output_sequences, expected_output_sequences=None, mask=None):
+        # print("Input sequences shape:", input_sequences.shape)
+        # print("Output sequences shape:", output_sequences.shape)
         
-        input_embedded = self.embedding(input_sequence) 
+        input_embedded = self.embedding(input_sequences) 
         input_embedded =  math.sqrt(self.hidden_dim) * input_embedded
         input_positioned = self.positional_embedding(input_embedded)
 
-        output_embedded = self.embedding(output_sequence) * math.sqrt(self.hidden_dim)
+        output_embedded = self.embedding(output_sequences) * math.sqrt(self.hidden_dim)
         output_positioned = self.positional_embedding(output_embedded)
 
-        input_pad_mask = input_sequence == self.padding_idx
-        output_pad_mask = output_sequence == self.padding_idx
+        input_pad_mask = input_sequences == self.padding_idx
+        output_pad_mask = output_sequences == self.padding_idx
 
-        if mask is None:
-            mask = nn.Transformer.generate_square_subsequent_mask(output_sequence.size(1)).to(self.device)
+        # NO mask, since we want to attend to all positions in the output sequence, not just previous ones, because we are doing diffusion and not autoregressive decoding
+        # if mask is None:
+        #     mask = nn.Transformer.generate_square_subsequent_mask(output_sequences.size(1)).to(self.device)
 
         output_decoded = self.transformer(
             input_positioned,
             output_positioned,
-            tgt_mask=mask,
+            tgt_mask=None,
             src_key_padding_mask=input_pad_mask,
             tgt_key_padding_mask=output_pad_mask
         )
@@ -102,6 +104,7 @@ class DoggyDecoder(nn.Module):
         # out = self.softmax(out)
 
         # out = out @ self.embedding.weight.T
+        # raise Exception("Not implemented yet: loss calculation and return values for diffusion model.")
 
         if expected_output_sequences is None:
             return out
