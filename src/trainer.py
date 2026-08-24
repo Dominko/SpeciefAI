@@ -19,6 +19,8 @@ from src.utils.model_utils import count_parameters
 from .configs import ModelConfigs, TrainingConfigs
 from .constants import START_TOKEN
 from .dataset.dataset import SequenceDataset
+from .models.DoggyTransformer import DoggyTransformer
+from .models.DoggyT5 import DoggyT5
 from .models.DoggyT5Simple import DoggyT5Simple
 from transformers import PreTrainedTokenizer
 from transformers import BatchEncoding
@@ -44,7 +46,7 @@ import numpy as np
 
 import gc
 
-MODELS_MAP = {"DoggyT5Diffusion": DoggyT5Simple, "t5_simple": DoggyT5Simple}
+MODELS_MAP = {"DoggyTransformer": DoggyTransformer, "t5": DoggyT5, "t5_simple": DoggyT5Simple}
 
 class Trainer:
     def __init__(
@@ -448,6 +450,15 @@ class Trainer:
             disable=self.verbose,
         ):
             with self.accelerator.accumulate(self.model):
+                # raise NotImplementedError("Debugging output, stopping training...")
+                # print(total_examples_since_checkpoint)
+
+                if iteration < 10:  # Check first 10 batches
+                    labels = batch['input_ids'][:,1]  # or however you access labels
+                    class_dist = Counter(labels.cpu().numpy())
+                    batch_class_distributions.append(class_dist)
+                    print(f"Batch {iteration} distribution: {dict(class_dist)}")
+
                 if data_split == "train":
                     self.model.train()
                     self.optimizer.zero_grad()
@@ -507,9 +518,9 @@ class Trainer:
                     # Run backprop if iteration falls on the gradient accumulation step
                     if self.accelerator.sync_gradients:
                         self.accelerator.clip_grad_norm_(self.model.parameters(), 1.0)
-                        self.optimizer.step()
-                        self.scheduler.step()
-                        self.optimizer.zero_grad()
+                    self.optimizer.step()
+                    self.scheduler.step()
+                    self.optimizer.zero_grad()
 
 
                 # if self.mem_debug:

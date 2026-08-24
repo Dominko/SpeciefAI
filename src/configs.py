@@ -47,7 +47,6 @@ class HyperparametersConfigs(BaseModel):
 class ModelConfigs(BaseModel):
     model_type: str
     model_state_dict_path: Optional[str] = None
-    replace_output_head: bool = False
     hyperparameters: Optional[HyperparametersConfigs] = None
     extra_attribute: bool = False
     tokenizer:str = "Base"

@@ -1,13 +1,16 @@
 dataset_configs:
   train:
-    output_sequences_path: datasets/sample/sample_train
+    output_sequences_path: datasets/oas/sample_train
   val:
-    output_sequences_path: datasets/sample/sample_val
+    output_sequences_path: datasets/oas/sample_val
   test:
-    output_sequences_path: datasets/sample/sample_test
+    output_sequences_path: datasets/oas/sample_test
   corrupted_percentage: 0.15
   mean_noise_span_length: 3.0
   extra_ids: 50
+  dataset_rebalance_strength: 0.25
+  dataset_freqs_path: datasets/frequencies/pretrain_oas_canine_train
+  dataset_indices_path: datasets/indices/pretrain_oas_canine_train_small_indices
 model_configs:
   model_type: t5_simple
   tokenizer: Base
